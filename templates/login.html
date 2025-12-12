@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AIBI_ATT | Smart Attendance System</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #667eea;
+      --primary-dark: #764ba2;
+      --transition: all 0.3s ease;
+      --shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+      --radius: 20px;
+    }
+
+    /* Theme Variants */
+    .theme-light {
+      --bg: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      --card: rgba(255, 255, 255, 0.95);
+      --text: #2d3748;
+      --text-muted: #64748b;
+      --border: rgba(0, 0, 0, 0.08);
+    }
+
+    .theme-dark {
+      --bg: linear-gradient(135deg, #0f0c29 0%, #302b63 100%);
+      --card: rgba(30, 41, 59, 0.9);
+      --text: #f7fafc;
+      --text-muted: #cbd5e0;
+      --border: rgba(255, 255, 255, 0.1);
+    }
+
+    .theme-emerald {
+      --bg: linear-gradient(135deg, #0f766e 0%, #115e59 100%);
+      --card: rgba(255, 255, 255, 0.95);
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --border: rgba(16, 185, 129, 0.15);
+      --primary: #0f766e;
+    }
+
+    .theme-sunset {
+      --bg: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      --card: rgba(255, 255, 255, 0.92);
+      --text: #2d3748;
+      --text-muted: #64748b;
+      --border: rgba(245, 87, 108, 0.15);
+      --primary: #f5576c;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      transition: var(--transition);
+    }
+
+    #particles-js {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+    }
+
+    .login-card {
+      max-width: 1000px;
+      width: 100%;
+      background: var(--card);
+      backdrop-filter: blur(20px);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      animation: fadeIn 0.8s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .visual-side {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      padding: 60px 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      color: white;
+    }
+
+    .logo-icon {
+      font-size: 3.5rem;
+      margin-bottom: 1.5rem;
+      opacity: 0.9;
+    }
+
+    .logo-text {
+      font-size: 2.5rem;
+      font-weight: 800;
+      margin-bottom: 0.5rem;
+    }
+
+    .logo-subtitle {
+      font-size: 1.1rem;
+      opacity: 0.9;
+      max-width: 280px;
+      line-height: 1.6;
+    }
+
+    .features-list {
+      list-style: none;
+      margin-top: 2rem;
+      font-size: 0.95rem;
+    }
+
+    .features-list li {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      opacity: 0.95;
+    }
+
+    .features-list i {
+      background: rgba(255, 255, 255, 0.2);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 0.9rem;
+    }
+
+    .form-side {
+      padding: 60px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .form-title {
+      font-size: 2rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.5rem;
+    }
+
+    .form-subtitle {
+      color: var(--text-muted);
+      margin-bottom: 2rem;
+    }
+
+    /* Theme Switcher */
+    .theme-switcher {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      z-index: 10;
+    }
+
+    .theme-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      transition: var(--transition);
+    }
+
+    .theme-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .theme-dropdown {
+      position: absolute;
+      top: 56px;
+      right: 0;
+      background: var(--card);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      padding: 10px;
+      width: 160px;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-10px);
+      transition: var(--transition);
+    }
+
+    .theme-dropdown.show {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .theme-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .theme-option:hover {
+      background: rgba(0, 0, 0, 0.05);
+    }
+
+    .theme-option.active {
+      background: rgba(102, 126, 234, 0.1);
+      font-weight: 600;
+    }
+
+    .theme-color {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+    }
+
+    /* Form Styles */
+    .role-selector {
+      display: flex;
+      background: rgba(0, 0, 0, 0.05);
+      border-radius: 14px;
+      padding: 6px;
+      margin-bottom: 1.5rem;
+      border: 1px solid var(--border);
+    }
+
+    .role-btn {
+      flex: 1;
+      padding: 14px;
+      border: none;
+      background: transparent;
+      border-radius: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .role-btn.active {
+      background: white;
+      color: var(--primary);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .form-label {
+      font-weight: 600;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .form-control,
+    .form-select {
+      border: 2px solid transparent;
+      border-radius: 12px;
+      padding: 14px 16px;
+      background: rgba(0, 0, 0, 0.04);
+      transition: var(--transition);
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+      border-color: var(--primary);
+      background: white;
+      box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.15);
+      outline: none;
+    }
+
+    .password-container {
+      position: relative;
+    }
+
+    .toggle-password {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      cursor: pointer;
+      color: #94a3b8;
+      transition: var(--transition);
+    }
+
+    .toggle-password:hover {
+      color: var(--primary);
+    }
+
+    .submit-btn {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white;
+      border: none;
+      border-radius: 12px;
+      padding: 16px;
+      font-weight: 600;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 1rem;
+      box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+    }
+
+    .submit-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 30px rgba(102, 126, 234, 0.4);
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* Responsive */
+    @media (max-width: 992px) {
+      .login-card {
+        grid-template-columns: 1fr;
+      }
+
+      .visual-side {
+        padding: 50px 30px;
+      }
+
+      .form-side {
+        padding: 50px 40px;
+      }
+    }
+
+    @media (max-width: 576px) {
+
+      .form-side,
+      .visual-side {
+        padding: 40px 25px;
+      }
+
+      .logo-text {
+        font-size: 2rem;
+      }
+
+      .form-title {
+        font-size: 1.8rem;
+      }
+    }
+  </style>
+</head>
+
+<body class="theme-light">
+
+  <div id="particles-js"></div>
+
+  <div class="login-card position-relative">
+    <!-- Theme Switcher -->
+    <div class="theme-switcher">
+      <button class="theme-btn" id="themeToggle" aria-label="Change theme">
+        <i class="fas fa-palette"></i>
+      </button>
+      <div class="theme-dropdown" id="themeDropdown">
+        <div class="theme-option active" data-theme="light">
+          <div class="theme-color" style="background:#f5f7fa;"></div> Light
+        </div>
+        <div class="theme-option" data-theme="dark">
+          <div class="theme-color" style="background:#0f0c29;"></div> Dark
+        </div>
+        <div class="theme-option" data-theme="emerald">
+          <div class="theme-color" style="background:#0f766e;"></div> Emerald
+        </div>
+        <div class="theme-option" data-theme="sunset">
+          <div class="theme-color" style="background:#f5576c;"></div> Sunset
+        </div>
+      </div>
+    </div>
+
+    <!-- Visual Side -->
+    <div class="visual-side">
+      <div>
+        <div class="logo-icon"><i class="fas fa-camera-retro"></i></div>
+        <h1 class="logo-text">AIBI_ATT</h1>
+        <p class="logo-subtitle">AI-powered facial recognition for seamless classroom attendance</p>
+      </div>
+      <ul class="features-list">
+        <li><i class="fas fa-bolt"></i> Real-time face detection</li>
+        <li><i class="fas fa-chart-line"></i> Advanced analytics</li>
+       
+        <li><i class="fas fa-cloud-upload-alt"></i> Instant reports</li>
+      </ul>
+    </div>
+
+    <!-- Form Side -->
+    <div class="form-side">
+      <div>
+        <h2 class="form-title">Welcome Back</h2>
+        <p class="form-subtitle">Sign in to access your dashboard</p>
+      </div>
+
+      <form id="loginForm" action="{{ url_for('login') }}" method="POST">
+        <input type="hidden" name="role" id="selectedRole" value="teacher">
+
+        <div class="role-selector">
+          <button type="button" class="role-btn active" id="teacherRole"><i class="fas fa-chalkboard-teacher"></i>
+            Teacher</button>
+          <button type="button" class="role-btn" id="adminRole"><i class="fas fa-user-shield"></i> Admin</button>
+          <button type="button" class="role-btn" id="studentRole"><i class="fas fa-user-graduate"></i> Student</button>
+        </div>
+
+        <div class="mb-4" id="emailField">
+          <label for="email" class="form-label"><i class="fas fa-envelope"></i> Email Address</label>
+          <input type="email" class="form-control" id="email" name="email" placeholder="name@institution.edu">
+        </div>
+
+        <div class="mb-4" id="passwordField">
+          <label for="password" class="form-label"><i class="fas fa-key"></i> Password</label>
+          <div class="password-container">
+            <input type="password" class="form-control" id="password" name="password" placeholder="Enter your password">
+            <span class="toggle-password" id="passwordToggle" aria-label="Toggle password visibility"><i
+                class="fas fa-eye"></i></span>
+          </div>
+        </div>
+
+        <div class="mb-4 d-none" id="rollNumberField">
+          <label for="rollNumber" class="form-label"><i class="fas fa-id-card"></i> Roll Number</label>
+          <input type="text" class="form-control" id="rollNumber" name="roll_number"
+            placeholder="Enter your roll number">
+        </div>
+
+        <div class="row g-3 mb-4">
+          <div class="col-md-6">
+            <label for="year" class="form-label"><i class="fas fa-calendar-alt"></i> Year</label>
+            <select class="form-select form-control" id="year" name="year" required>
+              <option value="" disabled selected>Select Year</option>
+              <option value="1st_year">1st Year</option>
+              <option value="2nd_year">2nd Year</option>
+              <option value="3rd_year">3rd Year</option>
+              <option value="4th_year">4th Year</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label for="branch" class="form-label"><i class="fas fa-code-branch"></i> Branch</label>
+            <select class="form-select form-control" id="branch" name="branch" required>
+              <option value="" disabled selected>Select Branch</option>
+              <option value="csm_a">CSM A</option>
+              <option value="csm_b">CSM B</option>
+              <option value="csm_c">CSM C</option>
+              <option value="it">IT</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="submit" class="submit-btn" id="submitBtn">
+          <span>Sign In</span>
+          <i class="fas fa-arrow-right"></i>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+  <script>
+    // Optimized initialization wrapped in DOMContentLoaded
+    (function () {
+      'use strict';
+
+      // Cache DOM elements for better performance
+      const elements = {
+        themeToggle: document.getElementById('themeToggle'),
+        themeDropdown: document.getElementById('themeDropdown'),
+        themeOptions: document.querySelectorAll('.theme-option'),
+        teacherRole: document.getElementById('teacherRole'),
+        adminRole: document.getElementById('adminRole'),
+        studentRole: document.getElementById('studentRole'),
+        selectedRole: document.getElementById('selectedRole'),
+        passwordToggle: document.getElementById('passwordToggle'),
+        password: document.getElementById('password'),
+        email: document.getElementById('email'),
+        loginForm: document.getElementById('loginForm'),
+        submitBtn: document.getElementById('submitBtn')
+      };
+
+      // Initialize Particles (lightweight background animation)
+      particlesJS('particles-js', {
+        particles: {
+          number: { value: 40, density: { enable: true, value_area: 800 } },
+          color: { value: '#667eea' },
+          opacity: { value: 0.2, random: true },
+          size: { value: 3, random: true },
+          line_linked: { enable: true, distance: 150, color: '#667eea', opacity: 0.15, width: 1 },
+          move: { enable: true, speed: 0.8 }
+        },
+        interactivity: { detect_on: 'canvas', events: { onhover: { enable: true, mode: 'repulse' } } },
+        retina_detect: true
+      });
+
+      // Theme Switcher - Optimized with event delegation
+      elements.themeToggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        elements.themeDropdown.classList.toggle('show');
+      });
+
+      // Optimized theme selection handler
+      elements.themeOptions.forEach(opt => {
+        opt.addEventListener('click', () => {
+          const theme = opt.dataset.theme;
+
+          // Efficiently remove theme classes
+          document.body.className = document.body.className
+            .split(' ')
+            .filter(cls => !cls.startsWith('theme-'))
+            .join(' ') + ` theme-${theme}`;
+
+          // Update active state
+          elements.themeOptions.forEach(o => o.classList.remove('active'));
+          opt.classList.add('active');
+
+          // Close dropdown
+          elements.themeDropdown.classList.remove('show');
+        });
+      });
+
+      // Close dropdown when clicking outside
+      document.addEventListener('click', (e) => {
+        if (!elements.themeToggle.contains(e.target) && !elements.themeDropdown.contains(e.target)) {
+          elements.themeDropdown.classList.remove('show');
+        }
+      });
+
+      // Role Selector - Optimized with a single handler
+      function setRole(role) {
+        const isTeacher = role === 'teacher';
+        const isAdmin = role === 'admin';
+        const isStudent = role === 'student';
+
+        elements.teacherRole.classList.toggle('active', isTeacher);
+        elements.adminRole.classList.toggle('active', isAdmin);
+        elements.studentRole.classList.toggle('active', isStudent);
+        elements.selectedRole.value = role;
+
+        // Toggle form fields based on role
+        const emailField = document.getElementById('emailField');
+        const passwordField = document.getElementById('passwordField');
+        const rollNumberField = document.getElementById('rollNumberField');
+
+        if (isStudent) {
+          // Student login: show roll number, hide email/password
+          emailField.classList.add('d-none');
+          passwordField.classList.add('d-none');
+          rollNumberField.classList.remove('d-none');
+
+          // Remove required from email/password, add to roll number
+          elements.email.removeAttribute('required');
+          elements.password.removeAttribute('required');
+          document.getElementById('rollNumber').setAttribute('required', 'required');
+        } else {
+          // Teacher/Admin login: show email/password, hide roll number
+          emailField.classList.remove('d-none');
+          passwordField.classList.remove('d-none');
+          rollNumberField.classList.add('d-none');
+
+          // Add required to email/password, remove from roll number
+          elements.email.setAttribute('required', 'required');
+          elements.password.setAttribute('required', 'required');
+          document.getElementById('rollNumber').removeAttribute('required');
+        }
+      }
+
+      elements.teacherRole.addEventListener('click', () => setRole('teacher'));
+      elements.adminRole.addEventListener('click', () => setRole('admin'));
+      elements.studentRole.addEventListener('click', () => setRole('student'));
+
+      // Password Toggle - Optimized
+      elements.passwordToggle.addEventListener('click', () => {
+        const isPassword = elements.password.type === 'password';
+        elements.password.type = isPassword ? 'text' : 'password';
+
+        const icon = elements.passwordToggle.querySelector('i');
+        icon.classList.replace(
+          isPassword ? 'fa-eye' : 'fa-eye-slash',
+          isPassword ? 'fa-eye-slash' : 'fa-eye'
+        );
+      });
+
+      // Form Submit Loading State
+      elements.loginForm.addEventListener('submit', function (e) {
+        if (this.checkValidity()) {
+          elements.submitBtn.innerHTML = '<div class="spinner"></div> Signing in...';
+          elements.submitBtn.disabled = true;
+        }
+      });
+    })();
+  </script>
+</body>
+
+</html>

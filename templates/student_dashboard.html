@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard | SnapAttendance</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #667eea;
+            --primary-dark: #764ba2;
+            --success: #10b981;
+            --danger: #ef4444;
+            --text: #1e293b;
+            --text-secondary: #64748b;
+            --bg-light: #f8fafc;
+            --card-bg: #ffffff;
+            --border: #e2e8f0;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding-bottom: 3rem;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            box-shadow: var(--shadow);
+            padding: 1rem 0;
+        }
+
+        .navbar-brand {
+            color: white !important;
+            font-weight: 800;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logout-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 8px 20px;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            color: white;
+        }
+
+        .welcome-card {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            margin-top: 2rem;
+        }
+
+        .welcome-card h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .welcome-card p {
+            opacity: 0.95;
+            font-size: 1.1rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+        }
+
+        .stat-card.present {
+            border-color: var(--success);
+        }
+
+        .stat-card.absent {
+            border-color: var(--danger);
+        }
+
+        .stat-card .icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .stat-card.present .icon {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+
+        .stat-card.absent .icon {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+
+        .stat-card.today .icon {
+            background: rgba(102, 126, 234, 0.1);
+            color: var(--primary);
+        }
+
+        .stat-card.percentage .icon {
+            background: rgba(245, 158, 11, 0.1);
+            color: #f59e0b;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--text);
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .progress-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: conic-gradient(var(--success) 0deg,
+                    var(--success) calc(var(--percentage) * 3.6deg),
+                    #e2e8f0 calc(var(--percentage) * 3.6deg));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            margin: 0 auto 1rem;
+        }
+
+        .progress-circle::before {
+            content: '';
+            width: 90px;
+            height: 90px;
+            background: white;
+            border-radius: 50%;
+            position: absolute;
+        }
+
+        .progress-circle .percentage-text {
+            position: relative;
+            z-index: 1;
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--text);
+        }
+
+        .attendance-table-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            margin-top: 2rem;
+        }
+
+        .attendance-table-card h3 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .attendance-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .attendance-table th {
+            background: var(--bg-light);
+            color: var(--text);
+            font-weight: 600;
+            text-align: left;
+            padding: 1rem;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .attendance-table td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+            color: var(--text);
+        }
+
+        .attendance-table tr:hover {
+            background: var(--bg-light);
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        .status-badge.present {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+
+        .status-badge.absent {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-secondary);
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            opacity: 0.3;
+            margin-bottom: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .welcome-card h2 {
+                font-size: 1.5rem;
+            }
+
+            .stat-value {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="container">
+            <span class="navbar-brand">
+                <i class="fas fa-user-graduate"></i>
+                SnapAttendance
+            </span>
+            <a href="{{ url_for('logout') }}" class="logout-btn">
+                <i class="fas fa-sign-out-alt me-2"></i>Logout
+            </a>
+        </div>
+    </nav>
+
+    <div class="container">
+
+        <!-- Welcome Card -->
+        <div class="welcome-card">
+            <h2>Welcome, {{ student_data.name }}!</h2>
+            <p>
+                <i class="fas fa-id-card me-2"></i>Roll Number: {{ student_data.roll_number }} |
+                <i class="fas fa-calendar me-2"></i>{{ year|replace('_', ' ')|title }} |
+                <i class="fas fa-code-branch me-2"></i>{{ branch|replace('_', ' ')|upper }}
+            </p>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+
+            <!-- Today's Status -->
+            <div class="stat-card today">
+                <div class="icon">
+                    {% if student_data.today_status == 'P' %}
+                    <i class="fas fa-check-circle"></i>
+                    {% elif student_data.today_status == 'A' %}
+                    <i class="fas fa-times-circle"></i>
+                    {% else %}
+                    <i class="fas fa-question-circle"></i>
+                    {% endif %}
+                </div>
+                <div class="stat-value">
+                    {% if student_data.today_status == 'P' %}
+                    Present
+                    {% elif student_data.today_status == 'A' %}
+                    Absent
+                    {% else %}
+                    No Data
+                    {% endif %}
+                </div>
+                <div class="stat-label">Today's Attendance</div>
+            </div>
+
+            <!-- Present Days -->
+            <div class="stat-card present">
+                <div class="icon"><i class="fas fa-check"></i></div>
+                <div class="stat-value">{{ student_data.present_count }}</div>
+                <div class="stat-label">Days Present</div>
+            </div>
+
+            <!-- Absent Days -->
+            <div class="stat-card absent">
+                <div class="icon"><i class="fas fa-times"></i></div>
+                <div class="stat-value">{{ student_data.absent_count }}</div>
+                <div class="stat-label">Days Absent</div>
+            </div>
+
+            <!-- Attendance Percentage -->
+            <div class="stat-card percentage">
+                <div class="icon"><i class="fas fa-chart-pie"></i></div>
+                <div class="stat-value">{{ student_data.percentage }}%</div>
+                <div class="stat-label">Attendance Rate</div>
+            </div>
+
+        </div>
+
+        <!-- Attendance Percentage Circle -->
+        <div class="attendance-table-card text-center" style="padding-bottom: 3rem;">
+            <h3><i class="fas fa-chart-line"></i> Overall Performance</h3>
+            <div class="progress-circle" style="--percentage: {{ student_data.percentage }}">
+                <span class="percentage-text">{{ student_data.percentage }}%</span>
+            </div>
+            <p class="text-muted">
+                {% if student_data.percentage >= 75 %}
+                <span class="text-success"><i class="fas fa-check-circle"></i> Great job! Your attendance is
+                    excellent.</span>
+                {% elif student_data.percentage >= 60 %}
+                <span class="text-warning"><i class="fas fa-exclamation-triangle"></i> Good, but try to improve your
+                    attendance.</span>
+                {% else %}
+                <span class="text-danger"><i class="fas fa-times-circle"></i> Warning: Your attendance is below
+                    60%.</span>
+                {% endif %}
+            </p>
+        </div>
+
+        <!-- Attendance Records Table -->
+        <div class="attendance-table-card">
+            <h3><i class="fas fa-calendar-check"></i> Attendance History</h3>
+
+            {% if student_data.attendance_records %}
+            <div class="table-responsive">
+                <table class="attendance-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for record in student_data.attendance_records|reverse %}
+                        <tr>
+                            <td>{{ loop.length - loop.index + 1 }}</td>
+                            <td>{{ record.date }}</td>
+                            <td>
+                                {% if record.status == 'P' %}
+                                <span class="status-badge present">
+                                    <i class="fas fa-check"></i> Present
+                                </span>
+                                {% else %}
+                                <span class="status-badge absent">
+                                    <i class="fas fa-times"></i> Absent
+                                </span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <i class="fas fa-calendar-times"></i>
+                <p>No attendance records found yet.</p>
+            </div>
+            {% endif %}
+        </div>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

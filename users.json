@@ -1,0 +1,10 @@
+{
+    "teacher@gmail.com": {
+        "password_hash": "scrypt:32768:8:1$6DJu2N1ZxD1Wpc1p$b13b705afa0c4f79c85108a0c6400647ed3e0ee9287e5af3b727021f7e5d0ea9433e68664ba5ae61c6a1c806abfe115bb50633c4aa191de8d603ddc3ca001109",
+        "role": "teacher"
+    },
+    "admin@gmail.com": {
+        "password_hash": "scrypt:32768:8:1$xZ7MPGZqESdyLDx4$71a9c11b9e2707304d12b04134cfc8e9358783b4d441abd5e9bc68610d0003ee9cdb336e76b9a73fcd3ee84b31a531e347f6f11b5cd76f987de60a35833a6f71",
+        "role": "admin"
+    }
+}
